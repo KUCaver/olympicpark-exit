@@ -140,9 +140,9 @@ button, select { font: inherit; color: inherit; }
 .proof svg { display: block; width: 100%; height: auto; }
 .proof .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--paint-dim); margin: 8px 0 14px; }
 .proof .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
-.proof dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; margin: 0; font-size: 15px; }
+.proof dl { display: grid; grid-template-columns: minmax(7.5em, 1fr) minmax(0, max-content); gap: 6px 14px; margin: 0 0 14px; font-size: 15px; } /* 긴 공연명이 왼쪽 이름 칸을 누르지 않게 */
 .proof dt { color: var(--paint-dim); }
-.proof dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.proof dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fine { margin-top: 18px; font-size: 13px; color: var(--paint-dim); }
 .fine a { color: inherit; }
 
