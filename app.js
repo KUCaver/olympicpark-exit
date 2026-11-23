@@ -178,9 +178,13 @@ function driverView(d, that) {
   const offs = offsets(d), last = offs[2];
   const atPeak = minutesOut(level(d, d.surge.peak)), after = minutesOut("free");
   const mild = atPeak !== null && after !== null && atPeak - after <= 2;
-  const pick = mild || state.want !== "calm" ? 0 : 2; // 줄은 먼저 선 차부터 빠지니 빨리·싸게는 바로 출발이다
+  // 줄은 먼저 선 차부터 빠지니 빨리·싸게는 바로 출발이다. 덜 막히게는 덜 붐빈 길을 원하는 선택이라 한산해질 때까지 기다린다
+  // (붐빔이 가벼운 날(mild)에도 덜 막히게는 기다리라고 하되, 아끼는 시간이 크지 않다고 함께 말한다)
+  const pick = state.want !== "calm" ? 0 : 2;
   const answer = mild
-    ? `${that} 가장 붐빌 때도 잠깐 들른 차가 ${atPeak}분이면 나왔어요. 기다리지 않아도 괜찮았어요.`
+    ? state.want === "calm"
+      ? `덜 막히게 가려면 ${last}분 기다리세요. 주차비는 <span class="money">${won((last / 10) * FEE_PER_10MIN)} 더</span> 들어요. 다만 ${that} 가장 붐빌 때도 잠깐 들른 차가 ${atPeak}분이면 나와, 기다려서 아끼는 시간은 크지 않았어요.`
+      : `${that} 가장 붐빌 때도 잠깐 들른 차가 ${atPeak}분이면 나왔어요. 바로 나서도 괜찮았어요.`
     : state.want === "fast"
       ? `빨리 가려면 바로 나서세요. 줄은 먼저 선 차부터 빠져요. 대신 가장 막힐 때라 줄에서 기다려야 해요.`
       : state.want === "cheap"
@@ -205,11 +209,14 @@ function pickupView(d, that) {
   const atPeak = ms[0], after = minutesOut("free");
   const known = atPeak !== null && after !== null, mild = known && atPeak <= FREE_MIN;
   const freeAt = ms.findIndex((m) => m !== null && m <= FREE_MIN); // 주차비 없이 나올 수 있는 가장 이른 선택
-  const pick = !known ? -1 : mild || state.want === "fast" ? 0 : state.want === "cheap" && freeAt >= 0 ? freeAt : 2;
+  // 붐빔이 가벼운 날(mild)에도 덜 막히게는 늦게 가는 쪽을 고른다. 빨리·싸게는 바로 가도 주차비가 없는 편이라 맨 앞이다
+  const pick = !known ? -1 : state.want === "fast" ? 0 : state.want === "cheap" && freeAt >= 0 ? freeAt : 2;
   const answer = !known
     ? "이만큼 붐빈 날의 기록이 아직 적어요."
     : mild
-      ? `${that} 가장 붐빌 때 들어가도 ${atPeak}분쯤이면 나왔어요. ${FREE_MIN}분 안이라 주차비가 없는 편이에요.`
+      ? state.want === "calm"
+        ? `덜 막히게 하려면 ${last}분 늦게 가세요. 다만 ${that} 가장 붐빌 때 들어가도 ${atPeak}분쯤이면 나와 ${FREE_MIN}분 안이라 주차비가 없는 편이었어요.`
+        : `${that} 가장 붐빌 때 들어가도 ${atPeak}분쯤이면 나왔어요. ${FREE_MIN}분 안이라 주차비가 없는 편이에요.`
       : state.want === "fast"
         ? `일행을 빨리 태우려면 가장 막힐 때라도 맞춰 가세요. 들어갔다 나오는 데 ${atPeak}분쯤 걸렸고, ${FREE_MIN}분을 넘겨 주차비가 붙기 쉬워요.`
         : state.want === "cheap" && freeAt >= 0
