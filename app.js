@@ -1,4 +1,5 @@
 // 공연 뒤 출차 안내. data/days.json(분석 파이프라인 결과)을 읽어 쉬운 말로 바꿔 보여 준다.
+import { liveBlock, startLive } from "./live.js"; // 업그레이드(시험): 실시간 주차 대수
 const FEE_PER_10MIN = 600; // 올림픽공원 주차 요금: 10분당 600원, 10분 안에 나가면 무료 (기관 주차 안내 2026-11-10 확인)
 const FREE_MIN = 10;
 const DAY_MAX = 20000; // 소형 하루 최대 요금 (올림픽공원 주차 안내, 2026-11-12 확인)
@@ -412,6 +413,7 @@ function card(d, u) {
       ${pastOptions(u)}
     </select></label>
     ${event}
+    <div id="live">${liveBlock(u, today)}</div>
     ${wants}${v.before || ""}
     <p class="answer">${v.answer}</p>
     <p class="when" ${v.quiet ? "hidden" : ""}>${when}</p>
@@ -451,6 +453,7 @@ function render() {
 }
 
 app.addEventListener("click", (e) => {
+  if (e.target.closest("[data-live]")) { startLive(showLive); return; }
   const b = e.target.closest("[data-role],[data-want],[data-people]");
   if (!b) return;
   const key = Object.keys(b.dataset)[0];
@@ -472,3 +475,6 @@ app.addEventListener("input", (e) => {
   document.getElementById("scrub").focus();
 });
 render();
+// 실시간 값이 오면 그 칸만 다시 그린다(펼쳐 둔 근거 보기가 닫히지 않게)
+function showLive() { const el = document.getElementById("live"); if (el) el.innerHTML = liveBlock(picked().u, today); }
+startLive(showLive);
