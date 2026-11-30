@@ -7,17 +7,18 @@ const model = await fetch("data/live_model.json").then((r) => r.json()).catch(()
 // 시연: ?now=19:00&cars=2600 처럼 시각과 대수를 정해 볼 수 있다(화면에 시연값이라고 밝힌다). ?nolive는 값을 못 받은 경우를 보여 준다
 const demoNow = /^\d{1,2}:\d{2}$/.test(qs.get("now") || "") ? qs.get("now") : null;
 const demoCars = Number.isFinite(+qs.get("cars")) && qs.get("cars") ? +qs.get("cars") : null;
-const live = { n: demoCars, at: null, err: false, busy: false };
+const fail = qs.has("nolive"); // 시연값(cars)과 같이 써도 못 받은 경우를 보인다(기획서 1-3)
+const live = { n: fail ? null : demoCars, at: null, err: false, busy: false };
 const WAIT = 8000; // 기관 서버가 멈추면 몇 분씩 응답이 없던 적이 있어(수집 기록) 8초에서 끊는다
 const get = (u) => fetch(u, { signal: AbortSignal.timeout ? AbortSignal.timeout(WAIT) : undefined });
 let url = null;
 
 export async function startLive(onUpdate) {
-  if (demoCars !== null || live.busy) return;
+  if ((demoCars !== null && !fail) || live.busy) return;
   live.busy = true; live.err = false;
   onUpdate(); // 다시 불러올 때 '불러오는 중'을 보인다
   try {
-    if (qs.has("nolive")) throw new Error("시연: 값 없음");
+    if (fail) throw new Error("시연: 값 없음");
     if (!url) {
       const m = (await get(PAGE).then((r) => r.text())).match(/https?:\/\/www\.ksponco\.or\.kr\/online\/main\/parkingorsApi\.do\?[^\s"'<>]+/);
       if (!m) throw new Error("요청 주소 없음");
